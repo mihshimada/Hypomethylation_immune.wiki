@@ -1,6 +1,7 @@
 
 
 #Count Flanking CpG Sites and Sequence Context
+
 CpGContextCounter.py
 This script analyzes CpG sites on the DNA methylation array (EPIC, Illumina) and counts the number of additional CpG sites within ±35 bp of the target CpG site. It also extracts the bases immediately flanking the target CpG and classifies them as W (A or T) or S (C or G) based on their identity.
 The flanking CpG sites are categorized as follows:
