@@ -159,3 +159,91 @@ project-root/
 
 - *_inside_features.txt   
     For each annotation file, a list of feature IDs that overlapped with any region
+
+
+# Summarize CpG information from cis-eQTMs on a per-gene basis
+eQTMgeneRanker.py
+
+This program takes the cis-eQTM information reported by Keshawarz et al.* and, for each gene, (i) counts how many CpG sites are linked to that gene through an eQTM relationship, and (ii) assigns each of those CpG sites a rank indicating how strong its association is relative to the other CpGs for the same gene.
+
+*A. Keshawarz et al., Expression quantitative trait methylation analysis elucidates gene regulatory effects of DNA methylation: the Framingham Heart Study. Sci Rep 13, 12952 (2023).
+
+
+## Input file format
+The script expects a tab-delimited text file (e.g. ALL_cis.tsv) where each row represents one CpG–gene cis-eQTM pair.
+Columns are assumed to appear in the following order:
+1.	rs_ID
+CpG probe ID (e.g. Illumina CpG ID such as cg01768446).
+2.	ProbesetID
+Ensembl gene ID (optionally with version), i.e. the gene whose expression is associated with the CpG (e.g. ENSG00000187741.15).
+3.	RSq
+Coefficient of determination (R²) for the eQTM model.
+4.	Fx
+Regression coefficient (effect size) of the CpG on gene expression.
+Positive values indicate a positive association; negative values indicate a negative association.
+5.	T
+Test statistic (t-value) for the association.
+6.	log10P
+Base-10 logarithm of the P value for the association (typically negative; more negative = stronger evidence).
+7.	ENSG_base
+Ensembl gene ID without version (e.g. ENSG00000187741).
+8.	cis_trans
+Indicates whether the association is cis or trans (this script uses rows labeled cis).
+9.	distance_to_TSS
+Genomic distance (in bp) from the CpG site to the transcription start site (TSS) of the gene.
+10.	cg_chr
+Chromosome of the CpG site (e.g. 16).
+11.	cg_pos
+Genomic position of the CpG site.
+12.	gene_chr
+Chromosome of the gene/TSS (e.g. chr16).
+13.	TSS_pos
+Genomic position of the transcription start site of the gene.
+
+```markdown
+    cg01768446	ENSG00000187741.15	0.028775734	-4.863105529	-7.867244717	-14.23524043	ENSG00000187741	cis	99354	16	89916011	chr16	89816657
+```
+
+
+# Summarize eQTM information on a per-probe basis
+eQTMprobeAggregator.py
+
+eQTMprobeAggregator reorganizes the gene-level eQTM summary into a probe (CpG)-centric view.
+It reads the output file produced by the gene-level script (e.g. eQTM_Framingham_cis_1row_gene_rank_NP.txt) and, for each CpG ID, lists all genes with which the CpG forms a cis-eQTM, together with:
+
+the gene label (e.g. ENSG00000123456_P or _N)
+
+the rank of that CpG among all eQTMs for that gene
+
+the number of CpGs in that sign group for the gene
+
+the total number of CpGs linked to that gene
+
+
+This makes it easy to answer:
+“For this CpG, which genes does it regulate, and how strongly is it ranked for each gene?”
+
+# Input
+•	File: eQTM_Framingham_cis_1row_gene_rank_NP.txt
+
+•	Format: tab-delimited, one line per “gene × sign (P/N)” entry
+Required columns (4):
+1. GeneID
+
+e.g. ENSG00000123456_P (positive Fx) or ENSG00000123456_N (negative Fx)
+
+2. CpGs(joined)
+
+colon-separated list of CpGs for that gene/sign.
+
+Each CpG is encoded as
+```markdown
+cg_id*chr*pos*rank
+```
+3. #CpGs(sign)
+
+number of CpGs in this sign group (P or N) for that gene
+
+4. #CpGs(total)
+
+total number of CpGs linked to the gene (P + N)
