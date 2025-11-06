@@ -223,7 +223,7 @@ the total number of CpGs linked to that gene
 This makes it easy to answer:
 “For this CpG, which genes does it regulate, and how strongly is it ranked for each gene?”
 
-# Input
+## Input
 •	File: eQTM_Framingham_cis_1row_gene_rank_NP.txt
 
 •	Format: tab-delimited, one line per “gene × sign (P/N)” entry
